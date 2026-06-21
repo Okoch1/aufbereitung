@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Fahrzeugaufbereitung buchen · Oskar Koch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   KONFIGURATION - hier kannst du alles anpassen
+   (Preise, WhatsApp-Nummer) - siehe Script-Bereich unten
+   ============================================================ */
+:root{
+  --blue:#2447ff; --blue-soft:#eef2ff; --ink:#0a0e1a; --muted:#6b7686;
+  --bg:#f6f7fb; --card:#fff; --brd:#e7eaf0; --brd2:#d4d9e3;
+  --r:16px; --r-sm:12px; --r-pill:999px; --good:#16745c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;line-height:1.5;padding-bottom:96px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.8px}
+.logo span{color:var(--blue)}
+h1{font-size:30px;line-height:1.08;letter-spacing:-1.2px;margin:0}
+h2{font-size:13px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:var(--blue);margin:0 0 12px}
+.muted{color:var(--muted)}
+.sec{margin-top:30px}
+.kick{font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--blue)}
+
+/* hero */
+.hero{background:var(--card);border-bottom:1px solid var(--brd);padding:18px 0 26px;margin-bottom:6px}
+.hero .bar{display:flex;justify-content:space-between;align-items:center}
+.hero .tag{font-size:11px;font-weight:700;color:var(--muted)}
+.hero h1{margin-top:20px}
+.hero p{margin:12px 0 0;font-size:15px;color:var(--muted)}
+.offer{margin-top:18px;border:1.5px solid var(--blue);background:var(--blue-soft);border-radius:var(--r);
+  padding:14px 16px;font-size:14px;line-height:1.55}
+.offer b{color:var(--blue)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--brd2);background:var(--card);border-radius:var(--r-pill);
+  padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:.12s;user-select:none}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* option cards */
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--brd);background:var(--card);
+  border-radius:var(--r);padding:14px;margin-bottom:10px;cursor:pointer;transition:.12s}
+.opt:active{transform:scale(.99)}
+.opt.on{border-color:var(--blue);background:var(--blue-soft)}
+.opt .box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--brd2);
+  display:flex;align-items:center;justify-content:center;margin-top:1px;transition:.12s;font-weight:900;color:#fff}
+.opt.on .box{background:var(--blue);border-color:var(--blue)}
+.opt .t{font-size:15px;font-weight:800}
+.opt .d{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.opt .p{flex:none;font-size:15px;font-weight:900;color:var(--ink);white-space:nowrap}
+.opt.on .p{color:var(--blue)}
+
+/* incl list */
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:16px}
+.incl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:4px}
+.incl div{font-size:13px;display:flex;gap:7px;align-items:flex-start}
+.incl div::before{content:"✓";color:var(--blue);font-weight:900;flex:none}
+
+/* yes/no */
+.yn{display:flex;gap:8px}
+.yn .chip{flex:1;text-align:center}
+.field{margin-top:14px}
+.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 6px}
+input,select,textarea{width:100%;min-width:0;padding:13px 14px;border-radius:var(--r-sm);
+  border:1.5px solid var(--brd);background:#fff;color:var(--ink);font-size:15px;font-family:inherit;outline:none}
+input:focus,select,textarea:focus{border-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2>div{min-width:0}
+
+/* expect */
+.expect div{display:flex;gap:11px;font-size:14px;padding:9px 0;border-bottom:1px solid var(--brd);line-height:1.45}
+.expect div:last-child{border-bottom:0}
+.expect .i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--blue-soft);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+
+/* booking buttons */
+.btn{display:block;width:100%;text-align:center;border:none;border-radius:14px;padding:16px;
+  font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn-wa{background:#25d366;color:#0a2e16}
+.btn-zeeg{background:var(--blue);color:#fff}
+.btn-o{background:#fff;color:var(--ink);border:1.5px solid var(--brd2)}
+.btn+.btn{margin-top:10px}
+
+/* sticky total */
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--brd);
+  box-shadow:0 -8px 24px rgba(10,14,26,.06);padding:12px 0;z-index:50}
+.sticky .in{max-width:560px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:14px}
+.sticky .tot{flex:1}
+.sticky .tot .s{font-size:11px;color:var(--muted);font-weight:700}
+.sticky .tot .n{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.sticky .tot .n small{font-size:12px;font-weight:700;color:var(--muted)}
+.sticky button{flex:none;background:var(--blue);color:#fff;border:none;border-radius:12px;
+  padding:14px 22px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin:34px 0 10px;line-height:1.6}
+.err{border-color:#e0564a!important;background:#fdeeec!important}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <div class="logo">Oskar<span>Koch</span></div>
+      <div class="tag">Fahrzeugaufbereitung · vor Ort</div>
+    </div>
+    <h1>Dein Auto wieder<br>wie neu - bei dir<br>vor der Tür.</h1>
+    <p>Gründliche Handarbeit, Innenraum frisch, Schutz durch Versiegelung. Du stellst dir hier in 2 Minuten dein Paket zusammen.</p>
+    <div class="offer">
+      <b>Start-Aktion:</b> Die Aufbereitung selbst kostet aktuell nur <b>25&nbsp;€ Aufwandsentschädigung</b> für Reinigungsmittel - oder sie ist <b>komplett kostenlos</b>, wenn du mich weiterempfiehlst. Premium-Leistungen kommen optional als Aufpreis dazu.
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Empfehlung -->
+  <div class="sec">
+    <h2>1 · So zahlst du</h2>
+    <div class="opt" id="ref-opt" onclick="toggleRef()">
+      <div class="box">✓</div>
+      <div style="flex:1">
+        <div class="t">Ich bringe eine Empfehlung mit</div>
+        <div class="d">Du empfiehlst mich weiter (Freunde, Familie, Kollegen) - dann entfällt die Aufwandsentschädigung komplett. Nur Premium-Aufpreis bleibt.</div>
+      </div>
+      <div class="p" id="ref-price">−25&nbsp;€</div>
+    </div>
+  </div>
+
+  <!-- Fahrzeugklasse -->
+  <div class="sec">
+    <h2>2 · Dein Fahrzeug</h2>
+    <div class="chips" id="class-chips"></div>
+    <div class="note">Wähle die Größe - das hilft mir, Zeit und Material richtig zu planen.</div>
+  </div>
+
+  <!-- Immer dabei -->
+  <div class="sec">
+    <h2>Immer enthalten (Basis-Aufbereitung)</h2>
+    <div class="card">
+      <div class="incl">
+        <div>Komplette Innenreinigung &amp; Kofferraum</div>
+        <div>Cockpit &amp; Kunststoffflächen gepflegt</div>
+        <div>Schonende Lack-Vorreinigung</div>
+        <div>Lackschonende Handwäsche</div>
+        <div>Felgen &amp; Reifen gereinigt</div>
+        <div>Scheiben innen &amp; außen streifenfrei</div>
+        <div>Lack rückstandsfrei getrocknet</div>
+        <div>Vorher/Nachher-Protokoll als PDF</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premium -->
+  <div class="sec">
+    <h2>3 · Premium dazu (optional)</h2>
+    <div id="premium-list"></div>
+  </div>
+
+  <!-- Zusatz -->
+  <div class="sec">
+    <h2>4 · Zusatzleistungen (optional)</h2>
+    <div id="extra-list"></div>
+  </div>
+
+  <!-- Vor-Ort-Check -->
+  <div class="sec">
+    <h2>5 · Vor-Ort-Check</h2>
+    <div class="card">
+      <div class="field" style="margin-top:0">
+        <label class="lbl">Wo kann das Auto stehen?</label>
+        <select id="abstellplatz">
+          <option value="">Bitte wählen</option>
+          <option>Eigene Einfahrt / Hof</option>
+          <option>Garage / Carport</option>
+          <option>Stellplatz / Parkplatz</option>
+          <option>Straße / öffentlicher Parkplatz</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl">Wasseranschluss in der Nähe?</label>
+        <div class="yn" id="water"></div>
+      </div>
+      <div class="field">
+        <label class="lbl">Stromanschluss (Steckdose) in der Nähe?</label>
+        <div class="yn" id="power"></div>
+      </div>
+      <div class="note">Für die Aufbereitung vor Ort sind Wasser &amp; Strom ideal. Falls beides nicht verfügbar ist - kein Problem, schreib es einfach dazu, dann finden wir eine Lösung.</div>
+    </div>
+  </div>
+
+  <!-- Was dich erwartet -->
+  <div class="sec">
+    <h2>Das erwartet dich</h2>
+    <div class="card expect">
+      <div><span class="i">🕒</span><div><b>Dauer ca. 1-6 Stunden</b> - je nach Paket, Größe und Verschmutzung.</div></div>
+      <div><span class="i">🚗</span><div><b>Ich komme zu dir.</b> Du musst nirgendwo hinfahren.</div></div>
+      <div><span class="i">🌦️</span><div>Bei Dauerregen hilft ein <b>überdachter Platz</b> - sonst stimmen wir einen neuen Termin ab.</div></div>
+      <div><span class="i">📄</span><div>Du bekommst ein <b>Vorher/Nachher-Protokoll</b> als PDF.</div></div>
+      <div><span class="i">💶</span><div><b>25 € Aufwandsentschädigung</b> (oder Empfehlung) + ggf. Premium-Aufpreis. Bezahlung vor Ort oder per Überweisung.</div></div>
+    </div>
+  </div>
+
+  <!-- Daten & Wunschtermin -->
+  <div class="sec">
+    <h2>6 · Deine Daten &amp; Wunschtermin</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="field" style="margin-top:0"><label class="lbl">Name *</label><input id="name" placeholder="Vor- &amp; Nachname"></div>
+        <div class="field" style="margin-top:0"><label class="lbl">Telefon (optional)</label><input id="phone" inputmode="tel" placeholder="0157 ..."></div>
+      </div>
+      <div class="field"><label class="lbl">Adresse / Standort des Autos *</label><input id="address" placeholder="Straße, PLZ Ort"></div>
+      <div class="grid2">
+        <div class="field"><label class="lbl">Fahrzeug-Modell</label><input id="model" placeholder="z. B. VW Golf"></div>
+        <div class="field"><label class="lbl">Kennzeichen (optional)</label><input id="plate" placeholder="C-..."></div>
+      </div>
+      <div class="field"><label class="lbl">Wunschdatum</label><input id="wdate" type="date"></div>
+      <div class="field"><label class="lbl">Zeitraum</label><div class="chips" id="zeit-chips"></div></div>
+      <div class="field"><label class="lbl">Anmerkung (optional)</label><input id="note" placeholder="z. B. besonders verschmutzt ..."></div>
+    </div>
+  </div>
+
+  <!-- Termin anfragen (WhatsApp) -->
+  <div class="sec" id="booking">
+    <h2>7 · Termin anfragen</h2>
+    <div class="card">
+      <div id="summary" style="font-size:14px;line-height:1.7"></div>
+      <button class="btn btn-wa" style="margin-top:16px" onclick="sendWhatsApp()">Termin per WhatsApp anfragen</button>
+      <div class="note">Deine Anfrage geht direkt als WhatsApp-Nachricht an Oskar - mit allem, was du oben ausgewählt hast. Termin &amp; Endpreis bestätigt er dir kurz persönlich.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="logo" style="font-size:18px">Oskar<span>Koch</span></div>
+    <div style="margin-top:6px">Fahrzeugaufbereitung · Chemnitz &amp; Umgebung · mobil vor Ort</div>
+  </div>
+
+</main>
+
+<div class="sticky">
+  <div class="in">
+    <div class="tot">
+      <div class="s" id="sticky-label">Basis-Aufbereitung</div>
+      <div class="n" id="sticky-total">25&nbsp;€</div>
+    </div>
+    <button onclick="goBooking()">Weiter</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   >>> HIER ANPASSEN <<<
+   ============================================================ */
+var CFG = {
+  WHATSAPP: '4915772948189',                  // <-- DEINE WhatsApp-Nummer (Format 49...)
+  BASIS:    25,                               // Aufwandsentschädigung
+  KLASSEN:  ['Kleinwagen','Mittelklasse','SUV / Kombi','Van / Transporter'],
+  PREMIUM: [
+    { id:'versiegelung', name:'Lackversiegelung-Paket', preis:49,
+      desc:'Lack-, Felgen- & Scheibenversiegelung + Reifenpflege. Wasser perlt ab, bleibt länger sauber.' },
+    { id:'innen', name:'Innenraum-Tiefenreinigung', preis:59,
+      desc:'Polster & Sitze dampfgereinigt, Leder gepflegt, maximale Detailtiefe. Innen wie neu.' }
+  ],
+  EXTRAS: [
+    { id:'tierhaare', name:'Tierhaar-Entfernung', preis:25 },
+    { id:'raucher',   name:'Raucherfahrzeug',     preis:35 },
+    { id:'schmutz',   name:'Starke Verschmutzung', preis:30 },
+    { id:'geruch',    name:'Geruchsneutralisierung', preis:20 }
+  ]
+};
+/* ============================================================ */
+
+var state = { referral:false, klasse:'', premium:{}, extras:{}, water:'', power:'', zeitraum:'' };
+
+function eur(n){ return n.toLocaleString('de-DE') + ' €'; }
+function el(id){ return document.getElementById(id); }
+
+/* Fahrzeugklasse */
+function renderClasses(){
+  el('class-chips').innerHTML = CFG.KLASSEN.map(function(k){
+    return '<div class="chip'+(state.klasse===k?' on':'')+'" onclick="pickClass(\''+k.replace(/'/g,"")+'\')">'+k+'</div>';
+  }).join('');
+}
+function pickClass(k){ state.klasse=k; renderClasses(); render(); }
+
+/* Empfehlung */
+function toggleRef(){
+  state.referral=!state.referral;
+  el('ref-opt').classList.toggle('on', state.referral);
+  render();
+}
+
+/* Premium */
+function renderPremium(){
+  el('premium-list').innerHTML = CFG.PREMIUM.map(function(p){
+    var on=!!state.premium[p.id];
+    return '<div class="opt'+(on?' on':'')+'" onclick="togglePrem(\''+p.id+'\')">'+
+      '<div class="box">'+(on?'✓':'')+'</div>'+
+      '<div style="flex:1"><div class="t">'+p.name+'</div><div class="d">'+p.desc+'</div></div>'+
+      '<div class="p">+'+p.preis+'&nbsp;€</div></div>';
+  }).join('');
+}
+function togglePrem(id){ state.premium[id]=!state.premium[id]; renderPremium(); render(); }
+
+/* Extras */
+function renderExtras(){
+  el('extra-list').innerHTML = CFG.EXTRAS.map(function(x){
+    var on=!!state.extras[x.id];
+    return '<div class="opt'+(on?' on':'')+'" onclick="toggleExtra(\''+x.id+'\')">'+
+      '<div class="box">'+(on?'✓':'')+'</div>'+
+      '<div style="flex:1"><div class="t">'+x.name+'</div></div>'+
+      '<div class="p">+'+x.preis+'&nbsp;€</div></div>';
+  }).join('');
+}
+function toggleExtra(id){ state.extras[id]=!state.extras[id]; renderExtras(); render(); }
+
+/* Yes/No */
+function renderYN(){
+  ['water','power'].forEach(function(key){
+    el(key).innerHTML = ['Ja','Nein'].map(function(v){
+      return '<div class="chip'+(state[key]===v?' on':'')+'" onclick="pickYN(\''+key+'\',\''+v+'\')">'+v+'</div>';
+    }).join('');
+  });
+}
+function pickYN(key,v){ state[key]=v; renderYN(); }
+
+/* Summe */
+function total(){
+  var t = state.referral ? 0 : CFG.BASIS;
+  CFG.PREMIUM.forEach(function(p){ if(state.premium[p.id]) t+=p.preis; });
+  CFG.EXTRAS.forEach(function(x){ if(state.extras[x.id]) t+=x.preis; });
+  return t;
+}
+function premiumSum(){
+  var t=0;
+  CFG.PREMIUM.forEach(function(p){ if(state.premium[p.id]) t+=p.preis; });
+  CFG.EXTRAS.forEach(function(x){ if(state.extras[x.id]) t+=x.preis; });
+  return t;
+}
+
+function selectedNames(group){
+  var arr=[];
+  if(group==='premium') CFG.PREMIUM.forEach(function(p){ if(state.premium[p.id]) arr.push(p.name+' (+'+p.preis+' €)'); });
+  if(group==='extras')  CFG.EXTRAS.forEach(function(x){ if(state.extras[x.id]) arr.push(x.name+' (+'+x.preis+' €)'); });
+  return arr;
+}
+
+function render(){
+  el('ref-price').textContent = state.referral ? '−'+CFG.BASIS+' €' : '−'+CFG.BASIS+' €';
+  el('sticky-total').innerHTML = eur(total()) + (state.referral?' <small>(mit Empfehlung)</small>':'');
+  el('sticky-label').textContent = premiumSum()>0 ? 'Geschätzter Gesamtpreis' : 'Basis-Aufbereitung';
+
+  /* Summary */
+  var s=[];
+  s.push('<b>Fahrzeug:</b> '+(state.klasse||'-')+(el('model').value?(' · '+el('model').value):'') );
+  s.push('<b>Basis-Aufbereitung:</b> '+(state.referral?'kostenlos (Empfehlung)':CFG.BASIS+' €'));
+  var pr=selectedNames('premium').concat(selectedNames('extras'));
+  if(pr.length) s.push('<b>Zusatz:</b> '+pr.join(', '));
+  s.push('<b style="font-size:16px">Gesamt ca.: '+eur(total())+'</b>');
+  el('summary').innerHTML = s.join('<br>');
+}
+
+/* Zeitraum */
+function renderZeit(){var opts=['Vormittag','Nachmittag','Abend','Flexibel'];el('zeit-chips').innerHTML=opts.map(function(z){return '<div class="chip'+(state.zeitraum===z?' on':'')+'" onclick="pickZeit(\''+z+'\')">'+z+'</div>';}).join('');}
+function pickZeit(z){ state.zeitraum=z; renderZeit(); render(); }
+
+/* Anfrage per WhatsApp */
+function buildText(){
+  var L=[];
+  L.push('Hallo Oskar, ich m\u00f6chte einen Aufbereitungs-Termin anfragen:');
+  L.push('');
+  L.push('Fahrzeug: '+(state.klasse||'-')+(el('model').value?(' \u00b7 '+el('model').value):'')+(el('plate').value?(' \u00b7 '+el('plate').value):''));
+  L.push('Basis: '+(state.referral?'kostenlos (bringe Empfehlung mit)':CFG.BASIS+' \u20ac Aufwandsentsch\u00e4digung'));
+  var pr=selectedNames('premium'); if(pr.length) L.push('Premium: '+pr.join(', '));
+  var ex=selectedNames('extras'); if(ex.length) L.push('Zusatz: '+ex.join(', '));
+  L.push('Gesamt ca.: '+eur(total()));
+  L.push('');
+  L.push('Abstellplatz: '+(el('abstellplatz').value||'-')+' | Wasser: '+(state.water||'-')+' | Strom: '+(state.power||'-'));
+  L.push('');
+  L.push('Name: '+el('name').value);
+  if(el('phone').value) L.push('Telefon: '+el('phone').value);
+  L.push('Adresse: '+el('address').value);
+  var term=[el('wdate').value, state.zeitraum].filter(Boolean).join(' ');
+  if(term) L.push('Wunschtermin: '+term);
+  if(el('note').value) L.push('Anmerkung: '+el('note').value);
+  return L.join('\n');
+}
+function validate(){
+  var ok=true;
+  ['name','address'].forEach(function(id){var n=el(id);if(!n.value.trim()){n.classList.add('err');ok=false;}else n.classList.remove('err');});
+  if(!state.klasse) ok=false;
+  return ok;
+}
+function sendWhatsApp(){
+  if(!validate()){ el('name').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  window.open('https://wa.me/'+CFG.WHATSAPP+'?text='+encodeURIComponent(buildText()),'_blank');
+}
+function goBooking(){ el('booking').scrollIntoView({behavior:'smooth',block:'start'}); }
+
+['model','plate','name','address','note'].forEach(function(id){ document.addEventListener('input',function(e){ if(e.target.id===id) render(); }); });
+
+renderClasses(); renderPremium(); renderExtras(); renderYN(); renderZeit(); render();
+</script>
+</body>
+</html>
